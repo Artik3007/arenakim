@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#121611"><title>Qewchik Basket — Выбор места</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head>
+<body data-state="tour">
+<header><div class="brand"><svg class="mark" viewBox="0 0 110 100" preserveAspectRatio="none" aria-hidden="true"><text x="2" y="78" font-family="Impact,Arial,sans-serif" font-style="italic" font-size="86" font-weight="900">QB</text></svg>Qewchik Basket</div><span class="product">Билеты на арену</span><div class="switch" aria-label="Атмосфера арены"><button id="empty" aria-pressed="true">Пустая арена</button><button id="live" aria-pressed="false"><i></i>Матч</button></div></header>
+<main><section id="stage" aria-label="Интерактивная арена"><canvas id="world" tabindex="0" aria-label="Вид с места. Поворачивайте камеру мышью или стрелками."></canvas><canvas id="plan" hidden aria-label="Карта секторов и мест"></canvas>
+<div id="badge">Вход игроков</div><div id="hover" hidden></div><div id="hint">Проход к площадке</div><div id="load" role="status"><b>Qewchik Basket</b><span id="loadtext">Загружаем арену…</span><progress id="progress"></progress></div></section>
+<aside id="bookingPanel">
+<button id="panelToggle" aria-expanded="true" aria-controls="panelDetails" title="Свернуть панель"><span id="toggleLabel">Свернуть</span><span id="toggleIcon" aria-hidden="true">−</span></button>
+<div id="miniCard" hidden><span id="miniLocation"></span><strong id="miniPrice"></strong><button id="miniBuy" hidden>Купить</button></div>
+<div id="panelDetails"><div class="sideTop"><span class="kicker">QEWCHIK BASKET ARENA</span><h1 id="title">Вход на арену</h1><p id="description">По тоннелю к площадке и трибунам.</p></div>
+<div id="sectors" hidden><div class="fieldtitle">Секторы</div><div id="sectorList"></div></div>
+<div id="sectorSummary" hidden><b></b><strong></strong><span></span></div>
+<div id="selection" hidden><div class="pair"><label>Ряд<select id="row"></select></label><label>Место<select id="number"></select></label></div><button id="take" class="primary">Посмотреть с места</button></div>
+<div id="ticket" hidden><div><small>Сектор</small><strong id="tsec"></strong></div><div><small>Ряд</small><strong id="trow"></strong></div><div><small>Место</small><strong id="tnum"></strong></div></div>
+<div id="priceCard" hidden><span id="seatBand"></span><strong id="seatPrice"></strong><small>Примерная стоимость билета</small></div>
+<div id="legend" hidden><span><i style="background:#c6cabb"></i>Стандарт</span><span><i style="background:#b1c77a"></i>Комфорт</span><span><i style="background:#e1bd80"></i>Премиум</span></div>
+<div class="spacer"></div><div class="sideFoot"><div id="stats"><b>2 694</b> места <span>/</span> <b>14</b> секторов<br><small>Демонстрационные цены</small></div><button class="primary" id="action">Перейти к секторам</button><button class="primary" id="buy" hidden>Купить</button></div></div></aside></main>
+<dialog id="order"><button id="closeOrder" aria-label="Закрыть">×</button><span class="kicker">ВАШЕ МЕСТО</span><h2>Оформление билета</h2><p id="orderSeat"></p><strong id="orderPrice"></strong><p class="orderNote">Демонстрация покупки. Для оплаты и выпуска билета нужно подключить билетную кассу организатора.</p></dialog>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import {start} from './arena.js';
+try{
+ const r=await fetch('./arena.glb');if(!r.ok)throw Error('Модель недоступна');
+ const total=Number(r.headers.get('content-length'));
+ const reader=r.body.getReader();const chunks=[];let received=0;
+ while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);received+=value.length;if(total){progress.max=total;progress.value=received;}}
+ loadtext.textContent='Готовим площадку…';
+ await start(THREE,await new Blob(chunks).arrayBuffer());
+}catch(e){document.getElementById('loadtext').textContent='Не удалось открыть арену. '+e.message;console.error(e);}
+</script></body></html>

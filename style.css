@@ -1,0 +1,232 @@
+:root {
+  color-scheme: dark;
+  --ink: #f1f2eb;
+  --muted: #999e94;
+  --green: #94e42f;
+  --line: #ffffff20;
+  --panel: #151713;
+  font: 16px "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; overflow: hidden; color: var(--ink); background: #090b09; }
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: url("./media/qewchik-background.png") center / cover no-repeat;
+  opacity: .28;
+  mask-image: radial-gradient(ellipse 47% 65% at 50% 26%, transparent 30%, #000 86%);
+}
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: wait; }
+[hidden] { display: none !important; }
+main, #stage { position: absolute; inset: 0; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#world { cursor: grab; }
+#world:active { cursor: grabbing; }
+#plan { filter: drop-shadow(0 18px 30px #0009); }
+header {
+  position: absolute; inset: 0 0 auto; z-index: 3; display: flex; align-items: center;
+  gap: 24px; padding: 23px 30px; pointer-events: none;
+  background: linear-gradient(#080b08df, transparent);
+}
+.brand { display: flex; align-items: center; gap: 9px; font: italic 900 20px/1 Arial, sans-serif; letter-spacing: -1px; }
+.brand svg { width: 41px; height: 26px; fill: var(--green); }
+.product { padding-left: 24px; border-left: 1px solid var(--line); font-size: 14px; color: #b8bdb1; }
+.switch { margin-left: auto; display: flex; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 5px; background: #131610ed; pointer-events: auto; }
+.switch button { padding: 8px 14px; border-radius: 2px; background: transparent; color: #a5ac9f; font-size: 13px; }
+.switch button[aria-pressed=true] { background: #e7ecdf; color: #192014; }
+.switch button#live[aria-pressed=true] { background: #293c1a; color: #c2f28c; }
+.switch i { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--green); }
+aside {
+  position: absolute; right: 28px; top: 104px; bottom: 24px; z-index: 2;
+  width: clamp(285px,25vw,360px); padding: 26px 24px 22px;
+  display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(140deg,#1b1e18fa,#10130ffb);
+  border: 1px solid #c0d4ad29; border-radius: 6px 18px 6px 6px;
+  box-shadow: 0 18px 70px #0009; overflow: auto;
+  transition: opacity .3s, transform .4s;
+}
+aside::before { content: ""; position: absolute; left: 24px; top: 0; width: 52px; height: 3px; background: var(--green); }
+.kicker { color: #9aa68e; font: 600 11px/1.5 Consolas, monospace; letter-spacing: 1.1px; }
+h1 { font: 700 32px/1.2 "Segoe UI", Arial, sans-serif; letter-spacing: -.4px; margin: 13px 0 9px; }
+p { color: #a4ab9d; font-size: 14px; line-height: 1.5; margin: 0; }
+#description:empty { display: none; }
+.fieldtitle { margin-bottom: 10px; color: var(--muted); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+#sectorList { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+#sectorList button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 11px 3px; background: #24291f; border: 1px solid #adc09924; border-radius: 3px; }
+#sectorList button b { font-size: 15px; font-weight: 550; }
+#sectorList button small { color: #a8af9f; font-size: 10px; white-space: nowrap; }
+#sectorList button:hover, #sectorList button.sectorActive { background: #354b22; border-color: #94e42f88; }
+#sectorList button:hover b { color: #c9f694; }
+.pair { display: flex; gap: 12px; }
+.pair label { flex: 1; color: #a9b19f; font-size: 13px; }
+select { width: 100%; margin: 7px 0 14px; padding: 11px; border: 1px solid #a3b58c39; border-radius: 3px; background: #23291e; }
+.primary, .secondary { width: 100%; min-height: 44px; padding: 11px 8px; border-radius: 3px; font-weight: 650; font-size: 14px; }
+.primary { color: #e9f1e0; background: #2d3d21; border: 1px solid #8ba97355; }
+.primary:hover { background: #3a5029; }
+#action { background: transparent; color: #d1d8c7; border: 1px solid #99af8138; }
+#action:hover { background: #252d1f; }
+#buy { margin-top: 9px; background: var(--green); color: #17200f; border-color: var(--green); }
+#buy:hover { background: #b1ed67; }
+.secondary { background: transparent; border: 1px solid var(--line); }
+.spacer { flex: 1; min-height: 0; }
+#ticket { display: grid; grid-template-columns: 1.2fr 1fr 1fr; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px dashed #a0b28b45; }
+#ticket div+div { border-left: 1px solid var(--line); padding-left: 17px; }
+small { color: var(--muted); font-size: 12px; }
+#ticket strong { display: block; margin-top: 6px; font: 650 30px/1.15 "Segoe UI", Arial, sans-serif; }
+#priceCard { display: flex; flex-direction: column; gap: 7px; padding: 17px 0 8px; }
+#priceCard span { color: #bcc9ad; font-size: 12px; }
+#priceCard strong { color: #f2f6ec; font: 700 40px/1.2 "Segoe UI", Arial, sans-serif; letter-spacing: -.6px; }
+#priceCard small { font-size: 11px; }
+#sectorSummary { display: grid; gap: 6px; padding: 13px 14px; border-left: 2px solid #81b74b; background: #90b76309; }
+#sectorSummary b { font-size: 13px; font-weight: 500; color: #c0ceaf; }
+#sectorSummary strong { font-size: 27px; font-weight: 550; }
+#sectorSummary span { font-size: 11px; line-height: 1.5; color: #929d87; }
+#legend { display: flex; flex-wrap: wrap; gap: 9px 13px; font-size: 11px; color: #adb5a4; }
+#legend span { display: flex; align-items: center; gap: 5px; }
+#legend i { width: 7px; height: 7px; display: inline-block; border-radius: 1px; }
+#stats { color: #8b9581; font-size: 12px; margin-bottom: 14px; }
+#stats b { color: #bec9b3; font-weight: 500; }
+#stats span { margin: 0 8px; color: #66715d; }
+#stats small { display: block; font-size: 10px; margin-top: 5px; color: #737d69; }
+#badge, #hint, #hover { position: absolute; pointer-events: none; z-index: 1; padding: 8px 12px; color: #cbd4c0; background: #12180ee8; border: 1px solid #93ad752b; border-radius: 3px; font-size: 12px; }
+#badge { left: 29px; top: 95px; border-left: 2px solid #96d84b; }
+#hint { left: 29px; bottom: 29px; color: #a8b39c; }
+#hover { display: grid; gap: 5px; min-width: 195px; padding: 13px 16px; box-shadow: 0 10px 30px #0005; border-color: #93bb6955; }
+#hover b { font-size: 12px; font-weight: 500; }
+#hover strong { font-size: 23px; font-weight: 600; color: #e4f3d6; }
+#hover span { font-size: 11px; color: #a0b28e; }
+#load { position: absolute; inset: 0; display: grid; place-content: center; gap: 17px; text-align: center; background: #0b100bef; z-index: 5; transition: opacity .6s ease; }
+#load b { font: italic 800 30px Arial; letter-spacing: -1px; }
+#loadtext { font-size: 14px; color: #98a78b; }
+#load.ready { opacity: 0; pointer-events: none; }
+progress { width: 100%; height: 3px; accent-color: var(--green); }
+body[data-state=tour] aside, body[data-state=flight] aside { opacity: 0; transform: translateX(20px); pointer-events: none; }
+body[data-state=tour] header { background: none; }
+body[data-state=tour] .product, body[data-state=tour] .switch, body[data-state=tour] #badge { display: none; }
+#order { width: calc(100% - 32px); max-width: 420px; padding: 30px; background: #191f15; color: var(--ink); border: 1px solid #b0c39744; border-radius: 6px; box-shadow: 0 30px 90px #0008; }
+#order::backdrop { background: #070b06ba; backdrop-filter: blur(5px); }
+#order h2 { margin: 14px 0; font-size: 26px; font-weight: 550; }
+#orderPrice { display: block; font-size: 36px; margin: 20px 0; font-weight: 600; }
+#closeOrder { position: absolute; right: 12px; top: 9px; font-size: 27px; background: transparent; color: #adbba0; }
+#order .orderNote { color: #96a38b; font-size: 12px; line-height: 1.6; }
+body[data-state=seat] aside, aside:has(#selection:not([hidden])) { top: 92px; bottom: 20px; padding: 23px; gap: 14px; overflow: clip; overscroll-behavior: none; }
+body[data-state=seat] aside>* { flex-shrink: 0; }
+body[data-state=seat] aside .spacer { flex: 1; }
+@media(min-width:721px) and (max-height:760px) {
+  body[data-state=seat] aside, aside:has(#selection:not([hidden])) { top: 86px; bottom: 16px; padding: 18px; gap: 12px; }
+  body[data-state=seat] #stats, aside:has(#selection:not([hidden])) #stats { display: none; }
+  body[data-state=seat] h1 { font-size: 28px; margin: 8px 0; }
+  body[data-state=seat] #ticket { padding: 12px 0; }
+  body[data-state=seat] #priceCard { padding: 10px 0; }
+  body[data-state=seat] #priceCard strong { font-size: 37px; }
+}
+@media(min-width:721px) and (max-height:560px) {
+  body[data-state=seat] aside { top: 76px; padding: 14px; gap: 9px; }
+  body[data-state=seat] .kicker, body[data-state=seat] #description { display: none; }
+  body[data-state=seat] h1 { margin: 0; font-size: 24px; }
+  body[data-state=seat] #ticket { padding: 8px 0; }
+  body[data-state=seat] #ticket strong { font-size: 24px; }
+  body[data-state=seat] #priceCard { padding: 7px 0; }
+  body[data-state=seat] #priceCard strong { font-size: 32px; }
+  body[data-state=seat] .primary { min-height: 35px; padding: 8px; }
+}
+@media(max-width:720px) {
+  body::before { background-position: center; background-size: auto 100%; opacity: .22; }
+  header { padding: 17px 15px; gap: 6px; }
+  .brand { font-size: 15px; }
+  .brand svg { width: 29px; height: 20px; }
+  .product { display: none; }
+  .switch { padding: 3px; }
+  .switch button { padding: 6px 8px; font-size: 11px; }
+  aside { top: auto; right: 12px; left: 12px; bottom: 18px; width: auto; max-height: 350px; padding: 14px; gap: 9px; border-radius: 5px 13px 5px 5px; }
+  aside::before { left: 14px; width: 40px; }
+  .kicker, .fieldtitle, .spacer, #stats { display: none; }
+  h1 { font-size: 23px; margin: 0 0 5px; }
+  p { font-size: 12px; }
+  #sectorList { grid-template-columns: repeat(7,1fr); gap: 4px; }
+  #sectorList button { padding: 7px 0; gap: 3px; }
+  #sectorList button b { font-size: 12px; }
+  #sectorList button small { font-size: 8px; }
+  .sideFoot { display: flex; gap: 8px; align-items: stretch; }
+  .primary, .secondary { min-height: 34px; padding: 8px; font-size: 12px; }
+  .pair label { font-size: 12px; }
+  select { padding: 7px; margin: 4px 0 10px; }
+  #ticket { padding: 9px 0; }
+  #ticket strong { font-size: 24px; margin-top: 4px; }
+  #ticket div+div { padding-left: 16px; }
+  #priceCard { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 0; gap: 4px; }
+  #priceCard strong { grid-area: 1/2/3/3; font-size: 32px; letter-spacing: -.6px; }
+  #priceCard span { font-size: 11px; }
+  #priceCard small { font-size: 10px; }
+  #sectorSummary { grid-template-columns: 1fr auto; padding: 9px 12px; gap: 3px; }
+  #sectorSummary strong { grid-area: 1/2/2/3; font-size: 21px; }
+  #sectorSummary span { grid-column: 1/-1; font-size: 10px; }
+  #legend { font-size: 10px; gap: 10px; }
+  #badge { top: 72px; left: 14px; font-size: 11px; }
+  #hint { left: 14px; bottom: 285px; font-size: 10px; }
+  body[data-state=tour] #hint { bottom: 20px; }
+  body[data-state=map] aside:has(#selection:not([hidden])) #description { display: none; }
+  body[data-state=seat] aside, aside:has(#selection:not([hidden])) { top: auto; bottom: 18px; max-height: none; height: auto; padding: 14px; gap: 9px; }
+  body[data-state=seat] aside .spacer { display: none; }
+  body[data-state=seat] #buy { margin-top: 0; }
+}
+@media(prefers-reduced-motion:reduce) { aside, #load { transition: none; } }
+@media(min-width:721px) and (max-height:760px) {
+  aside:has(#selection:not([hidden])) #description { display: none; }
+  aside:has(#selection:not([hidden])) h1 { font-size: 28px; margin: 8px 0; }
+  aside:has(#selection:not([hidden])) #priceCard { padding: 10px 0; }
+  aside:has(#selection:not([hidden])) #priceCard strong { font-size: 37px; }
+}
+#panelDetails { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; gap: inherit; }
+#panelDetails > * { flex-shrink: 0; }
+#panelDetails > .spacer { flex: 1 1 0; min-height: 0; }
+body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) { overflow: clip; overscroll-behavior: none; }
+body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button { padding-block: 8px; gap: 3px; }
+body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #stats { margin-bottom: 0; }
+@media(min-width:721px) and (max-height:800px) {
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) { top: 86px; bottom: 16px; padding: 18px; gap: 10px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) h1 { margin: 5px 0 4px; font-size: 29px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) .fieldtitle { margin-bottom: 5px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button { padding-block: 6px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorSummary { padding: 8px 11px; gap: 3px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorSummary strong { font-size: 23px; }
+}
+@media(min-width:721px) and (max-height:640px) {
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) { top: 75px; bottom: 12px; padding: 12px; gap: 7px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) .kicker,
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #stats { display: none; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList { grid-template-columns: repeat(5,1fr); gap: 4px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button { padding-block: 5px; gap: 2px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button b { font-size: 13px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button small { font-size: 9px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorSummary span { line-height: 1.2; }
+}
+@media(min-width:721px) and (max-height:490px) {
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) h1 { margin: 0; font-size: 24px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #legend { display: none; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList { grid-template-columns: repeat(7,1fr); }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button { padding-block: 3px; }
+  body[data-state=map] #bookingPanel:has(#sectors:not([hidden])) #sectorList button small { font-size: 8px; }
+}
+.sideTop { padding-right: 48px; }
+#panelToggle { position: absolute; right: 15px; top: 15px; z-index: 2; display: flex; align-items: center; gap: 7px; padding: 3px 4px; background: transparent; color: #a9b39f; font-size: 11px; }
+#panelToggle:hover { color: #e5f4d7; }
+#toggleIcon { display: grid; place-items: center; height: 22px; width: 22px; border: 1px solid #a1b58c44; border-radius: 3px; font-size: 18px; line-height: 1; }
+#miniCard { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 9px; }
+#miniLocation { grid-column: 1/-1; color: #bac7ae; font-size: 12px; padding-right: 26px; }
+#miniPrice { font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -.7px; }
+#miniBuy { background: var(--green); color: #16200e; padding: 8px 14px; border-radius: 3px; font-weight: 650; font-size: 12px; }
+body[data-state] #bookingPanel[data-collapsed=true] { top: auto; bottom: 24px; right: 28px; left: auto; width: 290px; height: auto; min-height: 108px; max-height: none; padding: 24px 17px 15px; gap: 0; overflow: clip; transform: none; transition: opacity .18s; }
+#bookingPanel[data-collapsed=true] #panelToggle { top: 5px; right: 9px; }
+#bookingPanel[data-collapsed=true] #toggleLabel { display: none; }
+#bookingPanel[data-collapsed=true] #toggleIcon { width: 20px; height: 20px; border: 0; }
+@media(max-width:720px) {
+  #panelDetails { flex: 0 0 auto; min-height: auto; }
+  #panelToggle { top: 10px; right: 10px; }
+  #toggleLabel { display: none; }
+  .sideTop { padding-right: 26px; }
+  body[data-state] #bookingPanel[data-collapsed=true] { right: 12px; bottom: 18px; width: min(290px,calc(100% - 24px)); min-height: 98px; padding: 21px 15px 13px; }
+  #miniPrice { font-size: 24px; }
+}
